@@ -1,0 +1,7 @@
+intus_sales_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: intus_sales_pipeline.duckdb
+      threads: 4

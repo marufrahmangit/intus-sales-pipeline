@@ -1,0 +1,67 @@
+name: intus_sales_pipeline
+version: "1.0.0"
+config-version: 2
+profile: intus_sales_pipeline
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Date the pipeline is evaluated against. Override with:
+  # dbt build --vars '{reporting_date: "2026-09-01"}'
+  reporting_date: "2026-08-21"
+
+seeds:
+  intus_sales_pipeline:
+    +schema: raw
+    # Every column loads as text. Typing and cleaning happen in staging,
+    # so the raw layer stays an exact copy of the source files.
+    src_crm_opportunities:
+      +column_types:
+        opportunity_id: varchar
+        opportunity_name: varchar
+        owner_id: varchar
+        amount: varchar
+        created_at: varchar
+        is_test_record: varchar
+    src_crm_tasks:
+      +column_types:
+        task_id: varchar
+        opportunity_id: varchar
+        task_status: varchar
+        created_at: varchar
+        due_date: varchar
+        completed_at: varchar
+    src_opportunity_stage_history:
+      +column_types:
+        stage_event_id: varchar
+        opportunity_id: varchar
+        stage_name: varchar
+        changed_at: varchar
+    src_sales_people:
+      +column_types:
+        employee_id: varchar
+        employee_name: varchar
+        role: varchar
+        team_lead: varchar
+        is_active: varchar
+
+models:
+  intus_sales_pipeline:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
