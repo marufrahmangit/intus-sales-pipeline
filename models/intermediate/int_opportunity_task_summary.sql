@@ -22,9 +22,9 @@ task_flags as (
 summary as (
     select
         opportunity_id,
-        count(*)                                                    as task_count,
-        sum(case when is_open then 1 else 0 end)                    as open_task_count,
-        sum(case when is_overdue then 1 else 0 end)                 as overdue_task_count,
+        cast(count(*) as integer)                                   as task_count,
+        cast(sum(case when is_open then 1 else 0 end) as integer)   as open_task_count,
+        cast(sum(case when is_overdue then 1 else 0 end) as integer) as overdue_task_count,
         max(case when is_completed then completed_at end)           as latest_task_completed_at,
         max(created_at)                                             as latest_task_created_at
     from task_flags
