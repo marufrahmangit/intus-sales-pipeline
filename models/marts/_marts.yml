@@ -1,0 +1,138 @@
+version: 2
+
+models:
+  - name: fct_sales_pipeline_health
+    description: >
+      Sales pipeline health for Sales Operations. Grain: one row per CRM
+      opportunity (every opportunity in the source appears exactly once).
+      Combines the opportunity with its owner, latest stage and task activity,
+      and applies the eligibility, stale and follow-up rules as of the
+      reporting date (dbt var `reporting_date`, default 2026-08-21).
+    config:
+      tags: ['sales_ops']
+    columns:
+      # Opportunity
+      - name: opportunity_id
+        description: Unique CRM opportunity identifier. Primary key of the mart.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__opportunities')
+                field: opportunity_id
+      - name: opportunity_name
+        description: Display name of the opportunity.
+      - name: amount
+        description: Opportunity value. NULL when missing in the source (see is_amount_missing).
+      - name: is_amount_missing
+        description: True when the source amount is NULL. Such opportunities add 0 to amount metrics.
+        data_tests:
+          - not_null
+      - name: created_at
+        description: Timestamp the opportunity was created in the CRM.
+      - name: created_date
+        description: Date the opportunity was created. Default time dimension for the semantic model.
+        data_tests:
+          - not_null
+      - name: is_test_record
+        description: True for CRM test records. Test records are never eligible.
+        data_tests:
+          - not_null
+
+      # Owner
+      - name: owner_id
+        description: Employee ID of the opportunity owner as recorded in the CRM.
+      - name: owner_name
+        description: Owner name from the sales people table. NULL when the owner ID is not found.
+      - name: owner_role
+        description: Owner job role. Only Sales Representative and Sales Manager owners are eligible.
+      - name: owner_is_active
+        description: True when the owner is an active employee. False when inactive or not found.
+        data_tests:
+          - not_null
+      - name: owner_exists
+        description: True when owner_id matches an employee in the sales people table.
+        data_tests:
+          - not_null
+      - name: team_lead
+        description: Team lead of the owner. NULL when the owner is not found.
+
+      # Stage
+      - name: latest_stage
+        description: >
+          Most recent stage from stage history. Ties on timestamp go to the higher
+          stage_event_id. NULL when the opportunity has no stage history.
+      - name: pipeline_category
+        description: >
+          Category of the latest stage. active = New, Qualified, Proposal,
+          Negotiation; on_hold = On Hold; won = Closed Won; lost = Closed Lost;
+          unknown = any other stage or no stage history.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['active', 'on_hold', 'won', 'lost', 'unknown']
+      - name: latest_stage_changed_at
+        description: Timestamp of the latest stage change.
+      - name: days_in_current_stage
+        description: Whole days from the latest stage change date to the reporting date.
+
+      # Tasks
+      - name: task_count
+        description: Number of tasks linked to the opportunity.
+        data_tests:
+          - not_null
+      - name: open_task_count
+        description: Tasks whose status is not Completed.
+        data_tests:
+          - not_null
+      - name: overdue_task_count
+        description: Open tasks with a non-null due date before the reporting date.
+        data_tests:
+          - not_null
+      - name: latest_task_activity_at
+        description: >
+          Latest task completion timestamp. When the opportunity has no completed
+          tasks, the latest task creation timestamp is used instead.
+      - name: days_since_last_task_activity
+        description: Whole days from latest_task_activity_at to the reporting date. NULL when there are no tasks.
+
+      # Business flags
+      - name: is_eligible
+        description: >
+          Eligible for the active pipeline: not a test record, owner exists and is
+          active, owner role is Sales Representative or Sales Manager, and the
+          pipeline category is active.
+        data_tests:
+          - not_null
+      - name: ineligibility_reason
+        description: >
+          First eligibility rule that fails, in the order listed in is_eligible.
+          NULL when the opportunity is eligible.
+      - name: is_stale
+        description: Eligible, and the latest stage change was more than 14 days before the reporting date.
+        data_tests:
+          - not_null
+      - name: has_recent_follow_up
+        description: >
+          Task activity (latest completion, or latest creation if no task was
+          completed) within the 14 days up to the reporting date. False when the
+          opportunity has no tasks.
+        data_tests:
+          - not_null
+      - name: requires_follow_up
+        description: >
+          Eligible, and at least one of: stale, one or more overdue tasks, or no
+          recent follow-up.
+        data_tests:
+          - not_null
+      - name: follow_up_reason
+        description: >
+          Why follow-up is required, listing every condition that applies
+          (stale, overdue tasks, no recent follow-up). NULL when no follow-up is required.
+      - name: reporting_date
+        description: The date the flags were evaluated against.
+        data_tests:
+          - not_null
+
