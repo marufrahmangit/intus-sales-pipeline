@@ -10,10 +10,19 @@ models:
       reporting date (dbt var `reporting_date`, default 2026-08-21).
     config:
       tags: ['sales_ops']
+
+    # --- Semantic Layer (latest YAML spec, dbt 1.12+) ---
+    semantic_model:
+      enabled: true
+      name: sales_pipeline_health
+    agg_time_dimension: created_date
     columns:
       # Opportunity
       - name: opportunity_id
         description: Unique CRM opportunity identifier. Primary key of the mart.
+        entity:
+          type: primary
+          name: opportunity
         data_tests:
           - unique
           - not_null
@@ -23,16 +32,23 @@ models:
                 field: opportunity_id
       - name: opportunity_name
         description: Display name of the opportunity.
+        dimension:
+          type: categorical
       - name: amount
         description: Opportunity value. NULL when missing in the source (see is_amount_missing).
       - name: is_amount_missing
         description: True when the source amount is NULL. Such opportunities add 0 to amount metrics.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: created_at
         description: Timestamp the opportunity was created in the CRM.
       - name: created_date
         description: Date the opportunity was created. Default time dimension for the semantic model.
+        granularity: day
+        dimension:
+          type: time
         data_tests:
           - not_null
       - name: is_test_record
@@ -45,8 +61,12 @@ models:
         description: Employee ID of the opportunity owner as recorded in the CRM.
       - name: owner_name
         description: Owner name from the sales people table. NULL when the owner ID is not found.
+        dimension:
+          type: categorical
       - name: owner_role
         description: Owner job role. Only Sales Representative and Sales Manager owners are eligible.
+        dimension:
+          type: categorical
       - name: owner_is_active
         description: True when the owner is an active employee. False when inactive or not found.
         data_tests:
@@ -57,13 +77,19 @@ models:
           - not_null
       - name: team_lead
         description: Team lead of the owner. NULL when the owner is not found.
+        dimension:
+          type: categorical
 
       # Stage
       - name: latest_stage
+        dimension:
+          type: categorical
         description: >
           Most recent stage from stage history. Ties on timestamp go to the higher
           stage_event_id. NULL when the opportunity has no stage history.
       - name: pipeline_category
+        dimension:
+          type: categorical
         description: >
           Category of the latest stage. active = New, Qualified, Proposal,
           Negotiation; on_hold = On Hold; won = Closed Won; lost = Closed Lost;
@@ -77,6 +103,8 @@ models:
         description: Timestamp of the latest stage change.
       - name: days_in_current_stage
         description: Whole days from the latest stage change date to the reporting date.
+        dimension:
+          type: categorical
 
       # Tasks
       - name: task_count
@@ -100,6 +128,8 @@ models:
 
       # Business flags
       - name: is_eligible
+        dimension:
+          type: categorical
         description: >
           Eligible for the active pipeline: not a test record, owner exists and is
           active, owner role is Sales Representative or Sales Manager, and the
@@ -107,14 +137,20 @@ models:
         data_tests:
           - not_null
       - name: ineligibility_reason
+        dimension:
+          type: categorical
         description: >
           First eligibility rule that fails, in the order listed in is_eligible.
           NULL when the opportunity is eligible.
       - name: is_stale
+        dimension:
+          type: categorical
         description: Eligible, and the latest stage change was more than 14 days before the reporting date.
         data_tests:
           - not_null
       - name: has_recent_follow_up
+        dimension:
+          type: categorical
         description: >
           Task activity (latest completion, or latest creation if no task was
           completed) within the 14 days up to the reporting date. False when the
@@ -122,12 +158,16 @@ models:
         data_tests:
           - not_null
       - name: requires_follow_up
+        dimension:
+          type: categorical
         description: >
           Eligible, and at least one of: stale, one or more overdue tasks, or no
           recent follow-up.
         data_tests:
           - not_null
       - name: follow_up_reason
+        dimension:
+          type: categorical
         description: >
           Why follow-up is required, listing every condition that applies
           (stale, overdue tasks, no recent follow-up). NULL when no follow-up is required.
@@ -136,3 +176,53 @@ models:
         data_tests:
           - not_null
 
+    metrics:
+      - name: eligible_active_pipeline_amount
+        label: Eligible active pipeline amount
+        description: >
+          Total amount of opportunities eligible for the active pipeline: not a
+          test record, active owner with a Sales Representative or Sales Manager
+          role, and an active pipeline category. Missing amounts count as 0.
+        type: simple
+        agg: sum
+        expr: amount
+        filter: "{{ Dimension('opportunity__is_eligible') }} = true"
+
+      - name: stale_pipeline_amount
+        label: Stale pipeline amount
+        description: >
+          Total amount of eligible opportunities whose latest stage change was
+          more than 14 days before the reporting date.
+        type: simple
+        agg: sum
+        expr: amount
+        filter: "{{ Dimension('opportunity__is_stale') }} = true"
+
+      - name: stale_opportunity_count
+        label: Stale opportunity count
+        description: Number of eligible opportunities that are stale (same rule as stale_pipeline_amount).
+        type: simple
+        agg: count
+        expr: opportunity_id
+        filter: "{{ Dimension('opportunity__is_stale') }} = true"
+
+      - name: stale_pipeline_rate
+        label: Stale pipeline rate
+        description: >
+          Share of the eligible active pipeline amount that is stale:
+          stale_pipeline_amount / eligible_active_pipeline_amount. Amount-based,
+          so larger stuck deals weigh more.
+        type: ratio
+        numerator: stale_pipeline_amount
+        denominator: eligible_active_pipeline_amount
+
+      - name: pipeline_requiring_follow_up_amount
+        label: Pipeline requiring follow-up amount
+        description: >
+          Total amount of eligible opportunities that need follow-up because they
+          are stale, have one or more overdue tasks, or have no task activity in
+          the 14 days up to the reporting date.
+        type: simple
+        agg: sum
+        expr: amount
+        filter: "{{ Dimension('opportunity__requires_follow_up') }} = true"
