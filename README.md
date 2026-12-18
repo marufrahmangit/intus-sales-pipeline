@@ -18,11 +18,13 @@ This is my technical exercise for the Intus Windows Analytics Engineer role. It 
 
 ## Quick start
 
-I used Python 3.10 to 3.13.
+Requires Python 3.10 to 3.13 (I built and tested it on 3.13).
+
+On Windows, run `set PYTHONUTF8=1` (cmd) or `$env:PYTHONUTF8=1` (PowerShell) before `mf` commands, or just use `python scripts/run_validation.py`, which sets it for you.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1 (PowerShell) or source .venv/Scripts/activate (Git Bash)
 pip install -r requirements.txt
 
 dbt build                          # loads seeds, builds models, runs all tests
@@ -51,7 +53,7 @@ macros/                     reporting_date(), generate_schema_name()
 tests/                      singular business-rule tests
 scripts/                    run_validation.py, export_for_powerbi.py
 dashboard/                  Power BI file, PDF, screenshot and data snapshot
-docs/                       SUMMARY.md, validation_output.md, notes.md
+docs/                       SUMMARY.md, validation_output.md
 ```
 
 ## Results (reporting date 21 Aug 2026)
@@ -64,9 +66,11 @@ docs/                       SUMMARY.md, validation_output.md, notes.md
 | Stale pipeline rate | 79.3% |
 | Pipeline requiring follow-up amount | 849,000 |
 
-Risk: 79% of the eligible pipeline is stale. 95% of the stale amount sits in Proposal and Negotiation (33 to 34 days on average). All of Casey Nguyen's eligible pipeline is stale.
+### Observations
 
-Action: hold a weekly review that starts with the 50+ day late-stage deals. Reassign the 232K of pipeline whose owners are inactive or missing.
+**Risk:** 79% of the eligible pipeline is stale. 95% of the stale amount sits in Proposal and Negotiation (33 to 34 days on average). All of Casey Nguyen's eligible pipeline is stale.
+
+**Action:** hold a weekly review that starts with the 50+ day late-stage deals, and reassign the 232K of pipeline whose owners are inactive or missing.
 
 ## Stack
 
