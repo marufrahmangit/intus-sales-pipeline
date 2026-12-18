@@ -1,0 +1,27 @@
+version: 2
+
+exposures:
+  - name: sales_pipeline_follow_up_dashboard
+    label: Sales Pipeline Follow-up Dashboard
+    type: dashboard
+    maturity: medium
+    url: https://powerbi.example.com/sales-ops/pipeline-follow-up  # fictional
+    description: >
+      One-page Power BI dashboard for Sales Operations and team leads. Shows the
+      KPI summary (eligible active pipeline, stale pipeline amount, stale rate,
+      stale count, pipeline requiring follow-up), a team-lead comparison, a stage
+      bottleneck view with days in stage, and a follow-up queue listing each
+      opportunity that needs action and why. Refreshed after each dbt build;
+      metric logic matches the semantic layer definitions.
+    owner:
+      name: Sales Operations
+      email: sales-ops@example.com  # fictional
+    depends_on:
+      - ref('fct_sales_pipeline_health')
+      - metric('eligible_active_pipeline_amount')
+      - metric('stale_pipeline_amount')
+      - metric('stale_opportunity_count')
+      - metric('stale_pipeline_rate')
+      - metric('pipeline_requiring_follow_up_amount')
+    config:
+      tags: ['sales_ops', 'dashboard']
