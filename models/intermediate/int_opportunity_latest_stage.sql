@@ -1,6 +1,3 @@
--- One row per opportunity that has stage history: its latest stage and pipeline category.
--- Ties on changed_at are broken by the higher stage_event_id (the later-recorded event).
-
 with stage_history as (
     select * from {{ ref('stg_crm__opportunity_stage_history') }}
 ),
@@ -13,6 +10,7 @@ ranked as (
         stage_event_id,
         row_number() over (
             partition by opportunity_id
+            -- same-timestamp stage changes (OPP-020): higher stage_event_id wins
             order by changed_at desc, stage_event_id desc
         ) as stage_rank
     from stage_history

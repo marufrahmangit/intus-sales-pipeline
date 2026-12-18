@@ -1,4 +1,3 @@
--- One row per CRM task. Empty opportunity_id values become NULL (orphan tasks).
 with source as (
     select * from {{ ref('src_crm_tasks') }}
 )

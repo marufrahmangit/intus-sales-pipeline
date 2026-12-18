@@ -1,4 +1,3 @@
--- One row per stage change event for an opportunity.
 with source as (
     select * from {{ ref('src_opportunity_stage_history') }}
 )

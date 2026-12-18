@@ -1,4 +1,3 @@
--- One row per CRM opportunity. Types and trims the raw text columns.
 with source as (
     select * from {{ ref('src_crm_opportunities') }}
 )

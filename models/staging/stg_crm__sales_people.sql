@@ -1,4 +1,3 @@
--- One row per sales employee.
 with source as (
     select * from {{ ref('src_sales_people') }}
 )

@@ -1,8 +1,6 @@
--- One row per opportunity that has tasks: open/overdue counts and latest task activity.
--- Tasks without an opportunity_id (orphans) are excluded.
-
 with tasks as (
     select * from {{ ref('stg_crm__tasks') }}
+    -- orphan tasks dropped
     where opportunity_id is not null
 ),
 
@@ -38,7 +36,6 @@ select
     overdue_task_count,
     latest_task_completed_at,
     latest_task_created_at,
-    -- Business rule: use the latest completion; if no task was ever completed,
-    -- fall back to the latest task creation.
+    -- latest completion, else latest creation
     coalesce(latest_task_completed_at, latest_task_created_at)      as latest_task_activity_at
 from summary

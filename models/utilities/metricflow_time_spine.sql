@@ -1,4 +1,4 @@
--- Daily calendar table required by MetricFlow for time-based metric queries.
+-- needed by metricflow
 {{ config(materialized='table') }}
 
 select cast(date_day as date) as date_day

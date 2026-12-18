@@ -11,13 +11,11 @@ models:
     config:
       tags: ['sales_ops']
 
-    # --- Semantic Layer (latest YAML spec, dbt 1.12+) ---
     semantic_model:
       enabled: true
       name: sales_pipeline_health
     agg_time_dimension: created_date
     columns:
-      # Opportunity
       - name: opportunity_id
         description: Unique CRM opportunity identifier. Primary key of the mart.
         entity:
@@ -56,7 +54,6 @@ models:
         data_tests:
           - not_null
 
-      # Owner
       - name: owner_id
         description: Employee ID of the opportunity owner as recorded in the CRM.
       - name: owner_name
@@ -80,7 +77,6 @@ models:
         dimension:
           type: categorical
 
-      # Stage
       - name: latest_stage
         dimension:
           type: categorical
@@ -106,7 +102,6 @@ models:
         dimension:
           type: categorical
 
-      # Tasks
       - name: task_count
         description: Number of tasks linked to the opportunity.
         data_tests:
@@ -126,7 +121,6 @@ models:
       - name: days_since_last_task_activity
         description: Whole days from latest_task_activity_at to the reporting date. NULL when there are no tasks.
 
-      # Business flags
       - name: is_eligible
         dimension:
           type: categorical

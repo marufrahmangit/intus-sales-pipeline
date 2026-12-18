@@ -1,5 +1,4 @@
--- requires_follow_up must equal: eligible AND (stale OR overdue tasks OR no recent follow-up),
--- and follow_up_reason must be filled exactly when follow-up is required.
+-- requires_follow_up matches its rules and follow_up_reason is set only when needed
 select opportunity_id
 from {{ ref('fct_sales_pipeline_health') }}
 where requires_follow_up <> (

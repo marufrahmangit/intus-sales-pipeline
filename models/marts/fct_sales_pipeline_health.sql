@@ -1,7 +1,3 @@
--- Sales pipeline health: one row per opportunity.
--- Joins the opportunity to its owner, latest stage and task summary, then applies
--- the eligibility, stale and follow-up rules as of the reporting date.
-
 with opportunities as (
     select * from {{ ref('stg_crm__opportunities') }}
 ),
@@ -56,7 +52,6 @@ joined as (
 eligibility as (
     select
         *,
-        -- First rule that fails, in the order the brief lists them. NULL when eligible.
         case
             when is_test_record                         then 'Test record'
             when not owner_exists                       then 'Owner not found'
@@ -90,7 +85,6 @@ follow_up as (
 )
 
 select
-    -- Opportunity
     opportunity_id,
     opportunity_name,
     amount,
@@ -99,7 +93,6 @@ select
     created_date,
     is_test_record,
 
-    -- Owner
     owner_id,
     owner_name,
     owner_role,
@@ -107,28 +100,24 @@ select
     owner_exists,
     team_lead,
 
-    -- Stage
     latest_stage,
     pipeline_category,
     latest_stage_changed_at,
     days_in_current_stage,
 
-    -- Tasks
     task_count,
     open_task_count,
     overdue_task_count,
     latest_task_activity_at,
     days_since_last_task_activity,
 
-    -- Business flags
     is_eligible,
     ineligibility_reason,
     is_stale,
     has_recent_follow_up,
     requires_follow_up,
     case
-        -- Each part is NULL when its condition is false ('; ' || NULL is NULL),
-        -- so only the reasons that apply are kept. substring drops the leading '; '.
+        -- '; ' || null is null, so only reasons that apply survive. substring drops the leading '; '
         when requires_follow_up then substring(
             coalesce('; ' || case when is_stale
                 then 'Stale in stage (' || cast(days_in_current_stage as varchar) || ' days)' end, '')

@@ -1,10 +1,10 @@
-# Sales Pipeline Follow-up – dbt + DuckDB + Power BI
+# Sales Pipeline Follow-up: dbt, DuckDB and Power BI
 
-Technical exercise for the Intus Windows Analytics Engineer role. It shows Sales Operations which active opportunities are stale or need follow-up, and why.
+This is my technical exercise for the Intus Windows Analytics Engineer role. It shows Sales Operations which active opportunities are stale or need follow-up, and why.
 
 ![Dashboard](dashboard/sales_pipeline_follow_up.png)
 
-## Submission at a glance
+## Deliverables
 
 | Deliverable | Where |
 |---|---|
@@ -18,7 +18,7 @@ Technical exercise for the Intus Windows Analytics Engineer role. It shows Sales
 
 ## Quick start
 
-Requires Python 3.10–3.13.
+I used Python 3.10 to 3.13.
 
 ```bash
 python -m venv .venv
@@ -31,9 +31,9 @@ python scripts/run_validation.py   # re-runs every check and saves docs/validati
 python scripts/export_for_powerbi.py   # exports the mart to CSV for the dashboard
 ```
 
-No database setup is needed: DuckDB creates `intus_sales_pipeline.duckdb` locally, and `profiles.yml` is included.
+There is no database to set up. DuckDB creates `intus_sales_pipeline.duckdb` locally, and `profiles.yml` is included.
 
-To evaluate the pipeline on a different date:
+To run the pipeline for a different date:
 ```bash
 dbt build --vars '{reporting_date: "2026-09-01"}'
 ```
@@ -43,7 +43,7 @@ dbt build --vars '{reporting_date: "2026-09-01"}'
 ```
 seeds/                      4 source CSVs (loaded as text into the raw schema)
 models/
-  staging/                  stg_crm__* : typed, trimmed copies of each source
+  staging/                  stg_crm__*: typed, trimmed copies of each source
   intermediate/             int_opportunity_latest_stage, int_opportunity_task_summary (+ unit tests)
   marts/                    fct_sales_pipeline_health, semantic model, metrics, exposure
   utilities/                metricflow_time_spine
@@ -64,10 +64,10 @@ docs/                       SUMMARY.md, validation_output.md, notes.md
 | Stale pipeline rate | 79.3% |
 | Pipeline requiring follow-up amount | 849,000 |
 
-**Risk:** 79% of the eligible pipeline is stale, and 95% of the stale amount sits in Proposal and Negotiation (33–34 days on average). All of Casey Nguyen's eligible pipeline is stale.
+Risk: 79% of the eligible pipeline is stale. 95% of the stale amount sits in Proposal and Negotiation (33 to 34 days on average). All of Casey Nguyen's eligible pipeline is stale.
 
-**Action:** hold a weekly review that starts with the 50+ day late-stage deals, and reassign the 232K of pipeline whose owners are inactive or missing.
+Action: hold a weekly review that starts with the 50+ day late-stage deals. Reassign the 232K of pipeline whose owners are inactive or missing.
 
 ## Stack
 
-dbt Core 1.12.8 · dbt-duckdb 1.12.0 · dbt-metricflow 0.16.0 · DuckDB · Power BI Desktop
+dbt Core 1.12.8, dbt-duckdb 1.12.0, dbt-metricflow 0.16.0, DuckDB and Power BI Desktop.

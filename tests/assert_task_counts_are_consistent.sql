@@ -1,4 +1,4 @@
--- Overdue tasks are a subset of open tasks, which are a subset of all tasks.
+-- overdue <= open <= total tasks
 select opportunity_id
 from {{ ref('fct_sales_pipeline_health') }}
 where overdue_task_count > open_task_count

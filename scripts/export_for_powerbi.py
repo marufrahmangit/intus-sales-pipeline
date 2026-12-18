@@ -1,8 +1,4 @@
-"""Export the final mart to CSV for the Power BI dashboard.
-
-Run after `dbt build`, from the project root:
-    python scripts/export_for_powerbi.py
-"""
+"""Export the mart to CSV for Power BI. Run from the project root after dbt build."""
 from pathlib import Path
 
 import duckdb

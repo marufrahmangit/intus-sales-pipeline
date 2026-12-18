@@ -1,5 +1,4 @@
--- An eligible opportunity must pass every eligibility rule,
--- and an ineligible one must have a reason.
+-- eligible rows pass every rule, ineligible rows have a reason
 select opportunity_id
 from {{ ref('fct_sales_pipeline_health') }}
 where

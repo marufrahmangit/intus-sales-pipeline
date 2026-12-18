@@ -1,4 +1,4 @@
--- Stale and requires_follow_up only apply to eligible opportunities.
+-- stale and requires_follow_up only on eligible rows
 select opportunity_id
 from {{ ref('fct_sales_pipeline_health') }}
 where (is_stale or requires_follow_up)

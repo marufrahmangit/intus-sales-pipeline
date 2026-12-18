@@ -1,9 +1,6 @@
-"""Run every validation command and save the results to docs/validation_output.md.
+"""Run the validation commands and save the output to docs/validation_output.md.
 
-Run from the project root, with the virtual environment active:
-    python scripts/run_validation.py
-
-Close any other program using intus_sales_pipeline.duckdb first (e.g. the DuckDB UI).
+Run from the project root. Close the DuckDB UI first.
 """
 import os
 import re
@@ -37,13 +34,13 @@ ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
 def clean(text: str) -> str:
-    """Remove colour codes and spinner frames, keeping the final line of each update."""
+    """Strip colour codes and spinner frames."""
     lines = []
     for line in ANSI.sub("", text).splitlines():
-        line = line.split("\r")[-1].rstrip()            # keep the last frame of a spinner line
-        if line[:1] in "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" and line:            # drop in-progress spinner frames
+        line = line.split("\r")[-1].rstrip()
+        if line[:1] in "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" and line:
             continue
-        if not line and (not lines or not lines[-1]):    # collapse repeated blank lines
+        if not line and (not lines or not lines[-1]):
             continue
         lines.append(line)
     return "\n".join(lines).strip()
@@ -68,7 +65,7 @@ def main() -> int:
         output = clean((result.stdout + result.stderr).decode("utf-8", errors="replace"))
         status = "OK" if result.returncode == 0 else f"FAILED (exit code {result.returncode})"
         failures += result.returncode != 0
-        parts += [f"## `{' '.join(cmd)}` — {status}", "", "```text", output, "```", ""]
+        parts += [f"## `{' '.join(cmd)}`: {status}", "", "```text", output, "```", ""]
 
     OUT_PATH.parent.mkdir(exist_ok=True)
     OUT_PATH.write_text("\n".join(parts), encoding="utf-8")

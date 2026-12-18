@@ -15,15 +15,13 @@ target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
 vars:
-  # Date the pipeline is evaluated against. Override with:
-  # dbt build --vars '{reporting_date: "2026-09-01"}'
+  # override: dbt build --vars '{reporting_date: "2026-09-01"}'
   reporting_date: "2026-08-21"
 
 seeds:
   intus_sales_pipeline:
     +schema: raw
-    # Every column loads as text. Typing and cleaning happen in staging,
-    # so the raw layer stays an exact copy of the source files.
+    # seeds load as text, casting happens in staging
     src_crm_opportunities:
       +column_types:
         opportunity_id: varchar
