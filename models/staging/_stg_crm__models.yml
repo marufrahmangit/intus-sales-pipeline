@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: stg_crm__opportunities
+    description: >
+      CRM opportunities, one row per opportunity. Columns are typed and trimmed;
+      no business logic is applied here.
+    columns:
+      - name: opportunity_id
+        description: Unique CRM opportunity identifier (e.g. OPP-001).
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_name
+        description: Display name of the opportunity.
+      - name: owner_id
+        description: >
+          Employee ID of the opportunity owner. Not every value exists in the
+          sales people table (e.g. E404), so no relationship test is enforced here.
+      - name: amount
+        description: Opportunity value. NULL when the source amount is missing.
+      - name: created_at
+        description: Timestamp the opportunity was created in the CRM.
+      - name: is_test_record
+        description: True for test records that must be excluded from reporting.
+        data_tests:
+          - not_null
+
+  - name: stg_crm__tasks
+    description: CRM follow-up tasks, one row per task.
+    columns:
+      - name: task_id
+        description: Unique task identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        description: >
+          Opportunity the task belongs to. NULL for orphan tasks, which are
+          excluded downstream.
+      - name: task_status
+        description: Task status as recorded in the CRM.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Completed', 'In Progress', 'Not Started']
+      - name: created_at
+        description: Timestamp the task was created.
+      - name: due_date
+        description: Date the task is due. NULL when no due date was set.
+      - name: completed_at
+        description: Timestamp the task was completed. NULL for open tasks.
+
+  - name: stg_crm__opportunity_stage_history
+    description: Opportunity stage changes, one row per stage event.
+    columns:
+      - name: stage_event_id
+        description: Unique stage event identifier. Also used to break ties between events with the same timestamp.
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        description: Opportunity whose stage changed.
+        data_tests:
+          - not_null
+      - name: stage_name
+        description: Stage the opportunity moved into.
+      - name: changed_at
+        description: Timestamp of the stage change.
+        data_tests:
+          - not_null
+
+  - name: stg_crm__sales_people
+    description: Sales employees, one row per employee.
+    columns:
+      - name: employee_id
+        description: Unique employee identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_name
+        description: Employee full name.
+      - name: role
+        description: Job role (e.g. Sales Representative, Sales Manager).
+      - name: team_lead
+        description: Name of the employee's team lead.
+      - name: is_active
+        description: True if the employee is currently active.

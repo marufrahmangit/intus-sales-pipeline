@@ -1,0 +1,11 @@
+version: 2
+
+seeds:
+  - name: src_crm_opportunities
+    description: Raw CRM opportunities export, loaded as text.
+  - name: src_crm_tasks
+    description: Raw CRM tasks export, loaded as text.
+  - name: src_opportunity_stage_history
+    description: Raw opportunity stage history export, loaded as text.
+  - name: src_sales_people
+    description: Raw sales people roster, loaded as text.

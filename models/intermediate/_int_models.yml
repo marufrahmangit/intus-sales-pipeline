@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: int_opportunity_latest_stage
+    description: >
+      Latest stage per opportunity, taken from stage history and mapped to a
+      pipeline category. When two stage events share a timestamp, the event with
+      the higher stage_event_id wins. Opportunities with no stage history are
+      not in this model; the mart assigns them the 'unknown' category.
+    columns:
+      - name: opportunity_id
+        description: Opportunity identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: latest_stage
+        description: Name of the most recent stage.
+      - name: latest_stage_changed_at
+        description: Timestamp of the most recent stage change.
+      - name: pipeline_category
+        description: >
+          active (New, Qualified, Proposal, Negotiation), on_hold (On Hold),
+          won (Closed Won), lost (Closed Lost), or unknown (any other stage).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['active', 'on_hold', 'won', 'lost', 'unknown']
+
+  - name: int_opportunity_task_summary
+    description: >
+      Task metrics per opportunity, evaluated against the reporting_date var.
+      Orphan tasks with no opportunity_id are excluded.
+    columns:
+      - name: opportunity_id
+        description: Opportunity identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: task_count
+        description: Total number of tasks linked to the opportunity.
+      - name: open_task_count
+        description: Tasks whose status is not Completed.
+      - name: overdue_task_count
+        description: Open tasks with a non-null due date before the reporting date.
+      - name: latest_task_completed_at
+        description: Most recent completion timestamp across completed tasks. NULL if none were completed.
+      - name: latest_task_created_at
+        description: Most recent task creation timestamp.
+      - name: latest_task_activity_at
+        description: >
+          Latest completion timestamp; falls back to the latest task creation
+          timestamp when the opportunity has no completed tasks.
